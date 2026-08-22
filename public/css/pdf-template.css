@@ -1,0 +1,305 @@
+/* PDF & Preview Template Styles */
+/* Pixel-perfect replication of the quotation template */
+
+.quote-document {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background-color: #ffffff;
+  margin: 0 auto;
+}
+
+.pdf-page {
+  background: #ffffff;
+  width: 100%;
+  max-width: 800px;
+  min-height: 1050px;
+  padding: 55px 60px;
+  margin: 0 auto 30px auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border-radius: 4px;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Print Specific Rules */
+@media print {
+  @page {
+    size: letter;
+    margin: 18mm 20mm 18mm 20mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #preview-container,
+  #preview-container * {
+    visibility: visible;
+  }
+  #preview-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .pdf-page {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: auto !important;
+    max-width: none !important;
+  }
+  .page-break {
+    page-break-before: always !important;
+    break-before: page !important;
+    margin-top: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Page 1 Header */
+.doc-header {
+  margin-bottom: 24px;
+}
+
+.doc-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  margin: 0 0 10px 0;
+  color: #0b192c;
+}
+
+.doc-serial {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 2px 0;
+  color: #1a1a1a;
+}
+
+.doc-meta {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 2px 0;
+  color: #2d3748;
+}
+
+.doc-meta strong {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+/* Parties Grid (Presta Servicio / Cliente) */
+.parties-layout {
+  display: flex;
+  gap: 30px;
+  margin-top: 24px;
+  margin-bottom: 30px;
+}
+
+.party-box {
+  flex: 1;
+}
+
+.party-header-tag {
+  background-color: #f1f5f9;
+  padding: 6px 12px;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  color: #0b192c;
+  margin-bottom: 12px;
+  border-radius: 2px;
+}
+
+.party-info {
+  padding-left: 2px;
+  line-height: 1.6;
+  font-size: 13px;
+  color: #2d3748;
+}
+
+.party-name-highlight {
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 2px;
+}
+
+/* Tables */
+.template-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 25px;
+  font-size: 12.5px;
+}
+
+.template-table thead tr {
+  background-color: #1e3a5f;
+  color: #ffffff;
+}
+
+.template-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 12px;
+  color: #ffffff !important;
+  background-color: #1e3a5f;
+  border: none;
+}
+
+.template-table th.col-dev-module,
+.template-table th.col-dev-hours,
+.template-table th.col-dev-rate,
+.template-table th.col-dev-subtotal,
+.template-table th.rec-concept-col,
+.template-table th.rec-total-col {
+  color: #ffffff !important;
+}
+
+.template-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #2d3748;
+}
+
+.template-table tbody tr:last-child td {
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.col-dev-module {
+  width: 42%;
+}
+
+td.col-dev-module {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.col-dev-hours {
+  width: 16%;
+}
+
+.col-dev-rate {
+  width: 18%;
+}
+
+.col-dev-subtotal {
+  width: 24%;
+}
+
+td.col-dev-subtotal {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+/* Total Summary Row */
+.table-total-row td {
+  background-color: #e9eef5 !important;
+  font-weight: 800 !important;
+  color: #0b192c !important;
+  border-top: 1px solid #cbd5e1 !important;
+  border-bottom: none !important;
+  padding: 11px 14px;
+}
+
+/* Recurring / Maintenance Table */
+.rec-concept-col {
+  width: 60%;
+}
+
+td.rec-concept-col {
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.rec-total-col {
+  width: 40%;
+}
+
+td.rec-total-col {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+/* Page 2 Styles */
+.page2-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #0b192c;
+  margin-bottom: 22px;
+}
+
+.section-heading {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin-top: 18px;
+  margin-bottom: 10px;
+}
+
+.milestones-container {
+  list-style: none;
+  padding-left: 0;
+  margin: 0 0 20px 0;
+}
+
+.milestone-entry {
+  margin-bottom: 11px;
+  line-height: 1.55;
+  font-size: 12.5px;
+  color: #2d3748;
+}
+
+.milestone-entry strong {
+  color: #0b192c;
+  font-weight: 700;
+}
+
+.req-intro-text {
+  font-size: 12.5px;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+  line-height: 1.5;
+}
+
+.req-main-list {
+  list-style-type: disc;
+  padding-left: 20px;
+  margin: 0 0 22px 0;
+}
+
+.req-item-block {
+  margin-bottom: 11px;
+  line-height: 1.5;
+  font-size: 12.5px;
+  color: #2d3748;
+}
+
+.req-item-block strong {
+  color: #0b192c;
+}
+
+.sub-req-list {
+  list-style-type: circle;
+  padding-left: 20px;
+  margin: 6px 0 6px 0;
+}
+
+.sub-req-list li {
+  margin-bottom: 4px;
+}
+
+.eng-cycle-text {
+  font-size: 12.5px;
+  color: #2d3748;
+  line-height: 1.55;
+  margin: 0;
+}

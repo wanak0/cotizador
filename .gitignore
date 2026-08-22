@@ -1,0 +1,24 @@
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# Node modules & dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local data & JSON storage (preserves private client quotes)
+data/
+*.pdf
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary & build files
+scratch/
+*.log

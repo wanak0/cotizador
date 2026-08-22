@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador Profesional - Sistema Interno</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/pdf-template.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar no-print">
+    <div class="nav-brand">
+      <div class="brand-icon">CT</div>
+      <span>Cotizador Interno</span>
+    </div>
+    <div class="nav-links">
+      <button class="btn btn-secondary btn-sm" onclick="switchView('dashboard')">📊 Dashboard</button>
+      <button class="btn btn-primary btn-sm" onclick="startNewQuote()">➕ Nueva Cotización</button>
+      <button class="btn btn-secondary btn-sm" onclick="openSettingsModal()">⚙️ Configuración</button>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main class="main-container">
+
+    <!-- VIEW 1: DASHBOARD -->
+    <div id="view-dashboard" class="view-panel active">
+      <div class="dashboard-header">
+        <div>
+          <h1 style="font-size: 24px; font-weight: 800; color: var(--primary);">Historial de Cotizaciones</h1>
+          <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Gestiona, duplica y genera PDFs con numeración secuencial</p>
+        </div>
+        <button class="btn btn-primary" onclick="startNewQuote()">
+          <span>➕</span> Nueva Cotización
+        </button>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="dash-stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue">📑</div>
+          <div class="stat-info">
+            <h4>Total Cotizaciones</h4>
+            <div class="stat-value" id="stat-total-count">0</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-info">
+            <h4>Aprobadas</h4>
+            <div class="stat-value" id="stat-approved-count">0</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">💰</div>
+          <div class="stat-info">
+            <h4>Monto Total</h4>
+            <div class="stat-value" id="stat-total-money">$0.00 MXN</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">📦</div>
+          <div class="stat-info">
+            <h4>Paquetes Disponibles</h4>
+            <div class="stat-value" id="stat-packages-count">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quotes List Table -->
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="search-quotes" placeholder="Buscar por folio, cliente o representante...">
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <label style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Estado:</label>
+            <select id="status-filter" class="form-control" style="width: auto; min-width: 140px;">
+              <option value="ALL">Todos</option>
+              <option value="Borrador">Borrador</option>
+              <option value="Enviada">Enviada</option>
+              <option value="Aprobada">Aprobada</option>
+              <option value="Rechazada">Rechazada</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Folio / Serie</th>
+                <th>Cliente / Empresa</th>
+                <th>Fecha Emisión</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th style="text-align: right; padding-right: 24px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="quotes-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: EDITOR & LIVE PREVIEW -->
+    <div id="view-editor" class="view-panel">
+      <!-- Editor Action Bar -->
+      <div class="table-toolbar no-print" style="margin-bottom: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button class="btn btn-secondary btn-sm" onclick="switchView('dashboard')">← Volver</button>
+          <h2 id="editor-heading" style="font-size: 18px; font-weight: 800; color: var(--primary);">Editar Cotización</h2>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="openLoadPackageModal()" title="Cargar paquete o plantilla">📦 Cargar Paquete</button>
+          <button class="btn btn-secondary btn-sm" onclick="openSavePackageModal()" title="Guardar como plantilla">💾 Guardar como Paquete</button>
+          <button class="btn btn-navy btn-sm" onclick="downloadCurrentQuotePDF()" title="Descargar archivo PDF con Puppeteer">⬇️ Descargar PDF</button>
+          <button class="btn btn-secondary btn-sm" onclick="printCurrentQuote()" title="Imprimir o guardar como PDF en el navegador">🖨️ Imprimir</button>
+          <button class="btn btn-success btn-sm" onclick="saveCurrentQuote()">💾 Guardar Cotización</button>
+        </div>
+      </div>
+
+      <!-- Split Layout -->
+      <div class="editor-workspace">
+
+        <!-- Form Column (Left) -->
+        <div class="form-panel no-print">
+
+          <!-- Section 1: General & Serial -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title"><span>🔢</span> Datos de la Cotización</div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Número de Serie / Folio</label>
+                <div style="display: flex; gap: 6px;">
+                  <input type="text" id="input-serial" class="form-control" style="font-weight: 700;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="regenerateSerial()" title="Generar nuevo folio automático">🔄</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Fecha de Emisión</label>
+                <input type="date" id="input-issue-date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label>Vigencia</label>
+                <input type="text" id="input-validity" class="form-control" placeholder="30 días.">
+              </div>
+              <div class="form-group">
+                <label>Estado</label>
+                <select id="input-status" class="form-control">
+                  <option value="Borrador">Borrador</option>
+                  <option value="Enviada">Enviada</option>
+                  <option value="Aprobada">Aprobada</option>
+                  <option value="Rechazada">Rechazada</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Moneda</label>
+                <select id="input-currency" class="form-control">
+                  <option value="MXN">MXN (Pesos Mexicanos)</option>
+                  <option value="USD">USD (Dólares)</option>
+                  <option value="EUR">EUR (Euros)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Parties (Provider & Client) -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title"><span>🏢</span> Emisor (Presta Servicio) y Cliente</div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="setAsDefaultProvider()" title="Guardar estos datos del emisor como perfil fijo">
+                ⭐ Guardar como emisor default
+              </button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <!-- Provider -->
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="font-weight: 700; font-size: 13px; color: var(--primary); border-bottom: 1px dashed var(--border-color); padding-bottom: 4px;">
+                  PRESTA SERVICIO
+                </div>
+                <div class="form-group">
+                  <label>Nombre / Razón Social</label>
+                  <input type="text" id="input-prov-name" class="form-control" placeholder="Tu Nombre o Razón Social">
+                </div>
+                <div class="form-group">
+                  <label>Teléfono de Contacto</label>
+                  <input type="text" id="input-prov-phone" class="form-control" placeholder="(+52) 000-000-0000">
+                </div>
+                <div class="form-group">
+                  <label>Correo Electrónico</label>
+                  <input type="email" id="input-prov-email" class="form-control" placeholder="contacto@tuempresa.com">
+                </div>
+                <div class="form-group">
+                  <label>Ubicación</label>
+                  <input type="text" id="input-prov-location" class="form-control" placeholder="Ciudad, País">
+                </div>
+              </div>
+
+              <!-- Client -->
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="font-weight: 700; font-size: 13px; color: var(--primary); border-bottom: 1px dashed var(--border-color); padding-bottom: 4px;">
+                  CLIENTE
+                </div>
+                <div class="form-group">
+                  <label>Empresa / Cliente</label>
+                  <input type="text" id="input-client-name" class="form-control" placeholder="Nombre de la Empresa">
+                </div>
+                <div class="form-group">
+                  <label>Representante</label>
+                  <input type="text" id="input-client-rep" class="form-control" placeholder="Nombre del Representante">
+                </div>
+                <div class="form-group">
+                  <label>Teléfono de Contacto</label>
+                  <input type="text" id="input-client-phone" class="form-control" placeholder="(+52) 000-000-0000">
+                </div>
+                <div class="form-group">
+                  <label>Correo Electrónico (Opcional)</label>
+                  <input type="email" id="input-client-email" class="form-control" placeholder="contacto@cliente.com">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Development Modules / Items Table -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title"><span>💻</span> Módulos Tecnológicos y Horas</div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addFormItem()">➕ Agregar Módulo</button>
+            </div>
+
+            <table class="form-items-table">
+              <thead>
+                <tr>
+                  <th>Módulo / Concepto</th>
+                  <th>Horas</th>
+                  <th>Tarifa / Hr</th>
+                  <th style="text-align: right; padding-right: 14px;">Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="form-items-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+
+            <div class="total-summary-box">
+              <div>Total de Horas: <strong id="form-total-hours">0 hrs</strong></div>
+              <div>Total Proyecto: <span class="total-amount" id="form-total-amount">$0.00 MXN</span></div>
+            </div>
+          </div>
+
+          <!-- Section 4: Recurring Services / Maintenance -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title"><span>🔄</span> Servicios Recurrentes (Mantenimiento Operativo)</div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addRecurringItem()">➕ Agregar Servicio</button>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Servicios recurrentes posteriores a la entrega (opcional):</p>
+            <div id="form-recurring-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Section 5: Page 2 - Commercial Terms & Milestones -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title"><span>📜</span> Términos Comerciales e Hitos de Pago</div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addMilestone()">➕ Agregar Hito</button>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Esquemas Rápidos:</label>
+              <div class="preset-chips">
+                <button type="button" class="chip-btn" onclick="applyMilestonePreset('50-25-25')">50% Anticipo / 25% Beta / 25% Go-Live</button>
+                <button type="button" class="chip-btn" onclick="applyMilestonePreset('50-50')">50% Anticipo / 50% Entrega</button>
+                <button type="button" class="chip-btn" onclick="applyMilestonePreset('100')">100% Contado</button>
+              </div>
+            </div>
+
+            <div id="form-milestones-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Section 6: Page 2 - Starting Requirements -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title"><span>📋</span> Requerimientos Obligatorios de Inicio</div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addRequirement()">➕ Agregar Requisito</button>
+            </div>
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label>Texto Introductorio</label>
+              <textarea id="input-req-intro" class="form-control" rows="2"></textarea>
+            </div>
+            <div id="form-requirements-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Section 7: Page 2 - Engineering Cycle -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <div class="form-section-title"><span>🛠️</span> Ciclo de Documentación de Ingeniería / Notas</div>
+            </div>
+            <div class="form-group">
+              <label>Texto de Ciclo de Documentación</label>
+              <textarea id="input-eng-cycle" class="form-control" rows="3"></textarea>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Live Preview Column (Right) -->
+        <div class="preview-panel">
+          <div class="preview-toolbar no-print">
+            <div style="font-weight: 700; font-size: 14px; color: var(--primary); display: flex; align-items: center; gap: 6px;">
+              <span>👁️</span> Vista Previa del Documento (2 Páginas)
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-navy btn-sm" onclick="downloadCurrentQuotePDF()">⬇️ PDF</button>
+              <button class="btn btn-secondary btn-sm" onclick="printCurrentQuote()">🖨️ Imprimir</button>
+            </div>
+          </div>
+
+          <div class="preview-scroll-wrapper" id="preview-container">
+            <div id="preview-render-box">
+              <!-- Dynamically rendered via template.js -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: CARGAR PAQUETE / PLANTILLA -->
+  <div id="modal-packages" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">Seleccionar Paquete / Plantilla</div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-packages')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 8px;">
+          Elige un paquete preconfigurado para cargar automáticamente sus módulos, tarifas, hitos y requerimientos:
+        </p>
+        <div id="modal-packages-list" class="packages-grid">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-packages')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GUARDAR COMO PAQUETE -->
+  <div id="modal-save-package" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">Guardar como Nuevo Paquete / Plantilla</div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-save-package')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--text-muted);">
+          Guarda la estructura de módulos, horas, tarifas, hitos y términos de esta cotización para reutilizarla en el futuro.
+        </p>
+        <div class="form-group">
+          <label>Nombre del Paquete</label>
+          <input type="text" id="input-new-pkg-name" class="form-control" placeholder="ej. Landing Page Básica, E-commerce Shopify...">
+        </div>
+        <div class="form-group">
+          <label>Descripción corta</label>
+          <textarea id="input-new-pkg-desc" class="form-control" rows="2" placeholder="Resumen del alcance incluido..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-save-package')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="confirmSavePackage()">Guardar Paquete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN GENERAL -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">Configuración del Sistema</div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-settings')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-weight: 700; font-size: 13px; color: var(--primary);">Datos Predeterminados del Emisor (Presta Servicio)</div>
+        <div class="form-group">
+          <label>Nombre Completo / Razón Social</label>
+          <input type="text" id="cfg-prov-name" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="cfg-prov-phone" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Correo Electrónico</label>
+          <input type="email" id="cfg-prov-email" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Ubicación</label>
+          <input type="text" id="cfg-prov-location" class="form-control">
+        </div>
+
+        <div style="font-weight: 700; font-size: 13px; color: var(--primary); margin-top: 10px;">Numeración de Folios y Moneda</div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Prefijo de Folio (ej. CT)</label>
+            <input type="text" id="cfg-serial-prefix" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Moneda por Defecto</label>
+            <select id="cfg-default-currency" class="form-control">
+              <option value="MXN">MXN</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-settings')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="saveSettingsFromModal()">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/template.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
